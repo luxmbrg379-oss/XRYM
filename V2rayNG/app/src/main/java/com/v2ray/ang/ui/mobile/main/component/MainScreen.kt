@@ -36,8 +36,10 @@ import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.ui.mobile.compose.LocalDarkTheme
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
+import com.v2ray.ang.ui.mobile.compose.XrymInitializingScreen
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.vm.MainViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -50,6 +52,7 @@ fun MainScreen(
     val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val groups = uiState.groups
     val isLoading by mainViewModel.isLoading.collectAsStateWithLifecycle()
+    val isInitializing by mainViewModel.isInitializing.collectAsStateWithLifecycle()
     val isRunning = uiState.isRunning
     val displayText = mainViewModel.formatStatus(uiState.status)
     val selectedGuid = uiState.selectedGuid
@@ -58,6 +61,12 @@ fun MainScreen(
     val shareQRCodeBitmap = uiState.shareQRCodeBitmap
 
     val isDarkTheme = LocalDarkTheme.current
+    var minimumSplashTimeElapsed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        delay(1250)
+        minimumSplashTimeElapsed = true
+    }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var showSearch by rememberSaveable { mutableStateOf(false) }
@@ -271,5 +280,9 @@ fun MainScreen(
                 )
             }
         }
+    }
+
+    if (isInitializing || !minimumSplashTimeElapsed) {
+        XrymInitializingScreen()
     }
 }
