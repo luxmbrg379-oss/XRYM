@@ -214,6 +214,9 @@ class MainViewModel(
 
     private val initialPageReady = CompletableDeferred<Unit>()
 
+    private val _isInitializing = MutableStateFlow(true)
+    val isInitializing: StateFlow<Boolean> = _isInitializing.asStateFlow()
+
     internal suspend fun awaitInitialProfilePage() = initialPageReady.await()
 
     // ---------- Service events ----------
@@ -437,6 +440,8 @@ class MainViewModel(
                 throw cancelled
             } catch (error: Exception) {
                 LogUtil.e(AppConfig.TAG, "Main background initialization failed", error)
+            } finally {
+                _isInitializing.value = false
             }
         }
     }
