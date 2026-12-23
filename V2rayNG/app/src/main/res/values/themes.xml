@@ -20,4 +20,7 @@
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>
     </style>
+
+    <!-- Splash theme falls back to the regular app theme on Android versions below 12. -->
+    <style name="AppThemeSplash" parent="AppThemeDayNight.NoActionBar" />
 </resources>
